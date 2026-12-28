@@ -1,0 +1,7 @@
+bolme,model,macro_f1,ga_alt,ga_ust,micro_f1,precision,recall,f1
+Rastgele,Random Forest (üslup),0.8294,0.8210,0.8367,0.8301,0.8535,0.8277,0.8404
+Rastgele,Gradient Boosted Trees (üslup),0.8273,0.8188,0.8348,0.8279,0.8570,0.8181,0.8371
+Rastgele,LinearSVC (kelimeler),0.8674,0.8598,0.8746,0.8682,0.8806,0.8749,0.8777
+Kaynak dışı,Random Forest (üslup),0.8385,0.8291,0.8472,0.8923,0.6899,0.8100,0.7452
+Kaynak dışı,Gradient Boosted Trees (üslup),0.8446,0.8352,0.8533,0.8964,0.6990,0.8203,0.7548
+Kaynak dışı,LinearSVC (kelimeler),0.5140,0.5037,0.5249,0.5280,0.2818,0.9226,0.4317
