@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Haber Analizi</title>
+<meta name="description" content="Bir haberin konusunu bulan ve başlığının tıklama tuzağı olup olmadığını tahmin eden ders projesi.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap">
+<link rel="stylesheet" href="stil.css">
+<script>try{const t=localStorage.getItem('tema');if(t)document.documentElement.dataset.tema=t}catch{}</script>
+</head>
+<body>
+<header class="ust">
+  <div class="kap">
+    <a class="marka" href="#dene"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8"/><path d="M7 9.5h14M7 14h9M7 18.5h5"/><circle cx="19.5" cy="17.5" r="3"/></svg>Haber Analizi</a>
+    <nav aria-label="Bölümler"><a href="#ornekler">Örnekler</a><a href="#sonuclar">Sonuçlar</a><a href="#nasil">Nasıl çalışır</a></nav>
+    <button class="ikon" id="tema" aria-label="Açık ve koyu tema arasında geç"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
+  </div>
+</header>
+
+<main>
+<section class="giris" id="dene">
+  <div class="kap">
+    <h1>Bu başlık haber mi, tuzak mı?</h1>
+    <p class="alt">Bir haber yapıştır, konusunu ve başlığının ne kadar tıklama tuzağına benzediğini gör.</p>
+
+    <div class="panel">
+      <form class="yaz" id="form">
+        <label for="baslik">Başlık</label>
+        <textarea id="baslik" rows="2" maxlength="300" placeholder="Haber başlığını yaz" spellcheck="false"></textarea>
+        <label for="metin">Haber metni <span>isteğe bağlı</span></label>
+        <textarea id="metin" maxlength="20000" placeholder="Metni de eklersen başlıkla uyumu ölçülür" spellcheck="false"></textarea>
+        <div class="arac">
+          <button type="button" class="ana" id="rastgele"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>Rastgele örnek</button>
+          <button type="button" class="ikinci" id="temizle">Temizle</button>
+          <span class="durum" id="durum" role="status"></span>
+        </div>
+      </form>
+
+      <div class="cikti" id="cikti" aria-live="polite" data-bos>
+        <div class="bosluk"><p>Sonuç burada görünecek</p></div>
+        <div class="dolu">
+          <div class="skor">
+            <svg class="kadran" viewBox="0 0 200 128" role="img" aria-labelledby="sayi karar">
+              <path class="iz" d="M20 112a80 80 0 0 1 160 0" pathLength="100"/>
+              <path class="yay" id="yay" d="M20 112a80 80 0 0 1 160 0" pathLength="100"/>
+              <path class="esik" d="M100 23v18"/>
+            </svg>
+            <div class="orta"><strong id="sayi">%0</strong><span>clickbait skoru</span></div>
+          </div>
+          <div class="ozet">
+            <span class="hap karar" id="karar"></span>
+            <p id="aciklama"></p>
+          </div>
+          <p class="isaretli" id="isaretli"></p>
+          <div class="olculer">
+            <div><span>Başlık üslubu</span><b id="uslup"></b><i class="ray"><i id="uslupRay"></i></i></div>
+            <div id="uyumKutu"><span>Metinle uyumsuzluk</span><b id="uyum"></b><i class="ray"><i id="uyumRay"></i></i></div>
+          </div>
+          <div class="konu">
+            <div class="kbas"><span>Konu</span><b id="konu"></b><span id="zayif"></span></div>
+            <div id="konular" class="konular"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="kap" id="ornekler">
+  <div class="bb"><h2>60 örnek haberle dene</h2><p>Hepsi bu site için yazılmış kurgu haberler. Modelin eğitiminde ve deney sonuçlarında kullanılmadı.</p></div>
+  <div class="suzgec">
+    <div class="secim" id="konuSuz" role="group" aria-label="Konu"></div>
+    <div class="secim" id="turSuz" role="group" aria-label="Başlık türü"></div>
+  </div>
+  <div class="kartlar" id="kartlar"></div>
+  <button class="ikinci daha" id="daha" hidden></button>
+</section>
+
+<section class="bant" id="sonuclar"><div class="kap">
+  <div class="bb"><h2>Modeller ne kadar başarılı?</h2><p>Eğitimde kullanılmayan test verisindeki sonuçlar. Skorlar 0 ile 1 arasında, 1 hatasız demek.</p></div>
+  <dl class="sayilar">
+    <div><dt>En yüksek konu skoru</dt><dd>0,93</dd><p>kNN ve TF-IDF, Macro-F1</p></div>
+    <div><dt>Türkçe haber</dt><dd>3.849</dd><p>TTC4900, altı konu</p></div>
+    <div><dt>Haber başlığı</dt><dd>43.108</dd><p>ClickbaitTR, temizlik sonrası</p></div>
+  </dl>
+  <div class="grafikler">
+    <article class="kutu" data-g="modeller"><h3>Dört konu modeli birbirine çok yakın</h3><p>Tam metinle konu bulma, Macro-F1</p></article>
+    <article class="kutu" data-g="girdi"><h3>Metin uzadıkça konu daha doğru bulunuyor</h3><p>Yalnız başlık, ilk paragraf ve tam metin, Macro-F1</p></article>
+    <article class="kutu" data-g="clickbait"><h3>Üsluba bakan model yeni kaynaklarda da çalışıyor</h3><p>Clickbait tespiti, Macro-F1. Kelimelere bakan model yeni kaynaklarda düşüyor.</p></article>
+    <article class="kutu" data-g="denge"><h3>Az örnekli konu gözden kaçıyor</h3><p>Küçük konunun haberlerinden bulunan pay. Yüzdeler, eğitimde bırakılan örnek oranı.</p></article>
+  </div>
+</div></section>
+
+<section class="kap" id="nasil">
+  <div class="bb"><h2>Nasıl çalışır?</h2></div>
+  <div class="adimlar">
+    <article class="kutu"><h3>Konu</h3><p>Metindeki kelimeler TF-IDF ile ağırlıklandırılır. LinearSVC modeli haberi altı konudan en yakınına yerleştirir.</p></article>
+    <article class="kutu"><h3>Başlık üslubu</h3><p>Ünlem, üç nokta, büyük harf, merak ve abartı kalıpları gibi 12 özellik bir Random Forest modeline girer.</p></article>
+    <article class="kutu"><h3>Metinle uyum</h3><p>Başlıktaki kelimelerin haberde ne kadar geçtiği ölçülür. Clickbait skoru, üslup ve uyumsuzluktan büyük olanıdır.</p></article>
+    <article class="kutu genis"><div><h3>Kısa başlıklarda dikkatli oku</h3><p>Model kısa başlıklara fazla şüpheci. Test verisinde normal başlıkların ne kadarına yanlışlıkla clickbait dediğini grafik, kelime sayısına göre gösteriyor. Bu yüzden %50 ile %80 arasındaki skorlar “Kararsız” gösterilir. Skor haberin doğru olup olmadığını söylemez.</p></div><div class="sutunlar" id="sutunlar"></div></article>
+  </div>
+</section>
+</main>
+
+<footer><div class="kap"><p>Akıllı Bilgi Erişim Sistemleri ve Metin Analitiği dersi projesi.</p>
+<p>Veri: <a href="https://github.com/savasy/TurkishTextClassification">TTC4900</a>, <a href="https://github.com/clickbaittr/turkish-clickbait-dataset">ClickbaitTR</a> (Genç ve Surer, 2021, CC BY-SA 4.0)</p></div></footer>
+<div class="ipucu" id="ipucu" hidden></div>
+<script src="site.js"></script>
+</body>
+</html>

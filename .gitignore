@@ -1,8 +1,26 @@
+# Veri ve eğitilmiş modeller, main.py yeniden üretir
 /veri/
 /modeller/
-__pycache__/
-*.pyc
+*.joblib
+
+# Sanal ortam ve önbellek
 .venv/
 venv/
+env/
+__pycache__/
+*.py[cod]
 .pytest_cache/
+.ipynb_checkpoints/
+
+# Gizli bilgiler
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Araç ve sistem dosyaları
+.vercel/
+.vscode/
+.idea/
 .DS_Store
+Thumbs.db

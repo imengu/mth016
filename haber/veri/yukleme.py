@@ -7,9 +7,12 @@ Clickbait verisi şeması: baslik, etiket (1 = clickbait), kaynak
 from __future__ import annotations
 
 import re
+import shutil
+import ssl
 import urllib.request
 from pathlib import Path
 
+import certifi
 import pandas as pd
 
 from .alanlar import duz_metni_ayir
@@ -44,13 +47,18 @@ CLICKBAIT_KAYNAK = {"limon": 1, "spoiler": 1, "evrensel": 0, "diken": 0}
 def indir(dizin: Path = VERI_DIZINI) -> None:
     """Eksik veri dosyalarını indirir, var olanlara dokunmaz."""
     dizin.mkdir(parents=True, exist_ok=True)
+    # Mac'te Python kurulumu kök sertifikaları tanımayabiliyor, certifi listesi eklenir.
+    guven = ssl.create_default_context()
+    guven.load_verify_locations(certifi.where())
     for ad, adres in DOSYALAR.items():
         hedef = dizin / ad
         if hedef.exists():
             continue
         gecici = hedef.with_suffix(".indiriliyor")
         try:
-            urllib.request.urlretrieve(adres, gecici)
+            with urllib.request.urlopen(adres, timeout=60, context=guven) as kaynak:
+                with open(gecici, "wb") as dosya:
+                    shutil.copyfileobj(kaynak, dosya)
         except OSError as hata:
             gecici.unlink(missing_ok=True)
             raise RuntimeError(f"{ad} indirilemedi ({adres}): {hata}") from hata
